@@ -36,3 +36,16 @@ def _format_diff(expected: Any, actual: Any) -> str:
         if diff:
             return "\n" + "".join(diff).rstrip()
     return ""
+
+
+def assert_equal(actual: Any, expected: Any, message: Optional[str] = None) -> None:
+    if actual != expected:
+        prefix = f"{message}: " if message else ""
+        diff = _format_diff(expected, actual)
+        raise AssertionFailure(f"{prefix}expected {expected!r}, got {actual!r}{diff}")
+
+
+def assert_not_equal(actual: Any, unexpected: Any, message: Optional[str] = None) -> None:
+    if actual == unexpected:
+        prefix = f"{message}: " if message else ""
+        raise AssertionFailure(f"{prefix}expected value different from {unexpected!r}")
