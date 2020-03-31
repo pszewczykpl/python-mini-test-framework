@@ -49,3 +49,27 @@ def assert_not_equal(actual: Any, unexpected: Any, message: Optional[str] = None
     if actual == unexpected:
         prefix = f"{message}: " if message else ""
         raise AssertionFailure(f"{prefix}expected value different from {unexpected!r}")
+
+
+def assert_true(value: Any, message: Optional[str] = None) -> None:
+    if not bool(value):
+        prefix = f"{message}: " if message else ""
+        raise AssertionFailure(f"{prefix}expected truthy value, got {value!r}")
+
+
+def assert_false(value: Any, message: Optional[str] = None) -> None:
+    if bool(value):
+        prefix = f"{message}: " if message else ""
+        raise AssertionFailure(f"{prefix}expected falsy value, got {value!r}")
+
+
+def assert_is_none(value: Any, message: Optional[str] = None) -> None:
+    if value is not None:
+        prefix = f"{message}: " if message else ""
+        raise AssertionFailure(f"{prefix}expected None, got {value!r}")
+
+
+def assert_is_not_none(value: Any, message: Optional[str] = None) -> None:
+    if value is None:
+        prefix = f"{message}: " if message else ""
+        raise AssertionFailure(f"{prefix}expected non-None value")
