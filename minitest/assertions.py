@@ -1,0 +1,38 @@
+"""Assertion helpers with readable failure messages and diffs."""
+
+import difflib
+import pprint
+from contextlib import contextmanager
+from typing import Any, Iterator, Optional, Tuple, Type
+
+
+class AssertionFailure(AssertionError):
+    """Raised when a minitest assertion fails."""
+
+
+def _format_diff(expected: Any, actual: Any) -> str:
+    if isinstance(expected, str) and isinstance(actual, str):
+        diff = list(
+            difflib.unified_diff(
+                expected.splitlines(keepends=True),
+                actual.splitlines(keepends=True),
+                fromfile="expected",
+                tofile="actual",
+            )
+        )
+        if diff:
+            return "\n" + "".join(diff).rstrip()
+    if isinstance(expected, (dict, list, tuple)) and type(expected) is type(actual):
+        exp_lines = pprint.pformat(expected, width=60).splitlines(keepends=True)
+        act_lines = pprint.pformat(actual, width=60).splitlines(keepends=True)
+        diff = list(
+            difflib.unified_diff(
+                exp_lines,
+                act_lines,
+                fromfile="expected",
+                tofile="actual",
+            )
+        )
+        if diff:
+            return "\n" + "".join(diff).rstrip()
+    return ""
