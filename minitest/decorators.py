@@ -42,3 +42,31 @@ def skip(reason: str = "skipped") -> Callable[[Callable[..., Any]], Callable[...
         return fn
 
     return decorator
+
+
+def parametrize(
+    argnames: str,
+    argvalues: Sequence[Any],
+) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
+    """Run a test function multiple times with different argument sets."""
+    names = [n.strip() for n in argnames.split(",") if n.strip()]
+
+    def decorator(fn: Callable[..., Any]) -> Callable[..., Any]:
+        setattr(fn, "_minitest_is_test", True)
+        cases: List[Dict[str, Any]] = []
+        for raw in argvalues:
+            if len(names) == 1:
+                if isinstance(raw, tuple) and len(raw) == 1:
+                    cases.append({names[0]: raw[0]})
+                else:
+                    cases.append({names[0]: raw})
+            else:
+                if not isinstance(raw, (tuple, list)) or len(raw) != len(names):
+                    raise ValueError(
+                        f"Parametrize entry {raw!r} does not match argument names {names!r}"
+                    )
+                cases.append(dict(zip(names, raw)))
+        setattr(fn, "_minitest_params", cases)
+        return fn
+
+    return decorator
