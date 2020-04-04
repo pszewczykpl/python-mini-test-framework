@@ -33,3 +33,12 @@ def find_test_files(target_path: str) -> List[str]:
             if filename.startswith("test_") and filename.endswith(".py"):
                 found.append(os.path.abspath(os.path.join(root, filename)))
     return found
+
+
+def _load_module(filepath: str, module_name: str) -> ModuleType:
+    spec = importlib.util.spec_from_file_location(module_name, filepath)
+    if spec is None or spec.loader is None:
+        raise ImportError(f"Could not load test module from {filepath}")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
