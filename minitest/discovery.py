@@ -42,3 +42,65 @@ def _load_module(filepath: str, module_name: str) -> ModuleType:
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
+
+
+def collect_from_module(
+    module: ModuleType,
+    module_name: str,
+    filepath: str,
+    pattern: Optional[str] = None,
+) -> DiscoveredModule:
+    """Inspect a loaded module and extract test cases and hooks."""
+    discovered = DiscoveredModule(name=module_name, path=filepath)
+
+    members = inspect.getmembers(module, inspect.isfunction)
+    members.sort(key=lambda item: item[1].__code__.co_firstlineno)
+
+    for func_name, func in members:
+        if func.__module__ != module.__name__:
+            continue
+
+        hook_type = getattr(func, "_minitest_hook", None)
+        if hook_type == "before_each":
+            discovered.before_each_hooks.append(func)
+            continue
+        if hook_type == "after_each":
+            discovered.after_each_hooks.append(func)
+            continue
+
+        is_marked = getattr(func, "_minitest_is_test", False)
+        if not is_marked and not func_name.startswith("test_"):
+            continue
+
+        base_name = getattr(func, "_minitest_name", func_name)
+        skip_reason = getattr(func, "_minitest_skip", None)
+        param_sets = getattr(func, "_minitest_params", None)
+
+        if param_sets:
+            for idx, kwargs in enumerate(param_sets):
+                param_label = ", ".join(f"{k}={v!r}" for k, v in kwargs.items())
+                case_name = f"{base_name}[{idx}: {param_label}]"
+                if pattern and pattern.lower() not in f"{module_name}::{case_name}".lower():
+                    continue
+                discovered.tests.append(
+                    TestCase(
+                        name=case_name,
+                        module_name=module_name,
+                        func=func,
+                        kwargs=kwargs,
+                        skip_reason=skip_reason,
+                    )
+                )
+        else:
+            if pattern and pattern.lower() not in f"{module_name}::{base_name}".lower():
+                continue
+            discovered.tests.append(
+                TestCase(
+                    name=base_name,
+                    module_name=module_name,
+                    func=func,
+                    skip_reason=skip_reason,
+                )
+            )
+
+    return discovered
