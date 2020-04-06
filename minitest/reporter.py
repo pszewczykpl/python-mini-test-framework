@@ -32,3 +32,9 @@ class ConsoleReporter:
         self.stream = stream
         self.use_color = use_color and stream.isatty()
         self.verbose = verbose
+
+    def _colorize(self, status: str, text: str) -> str:
+        if not self.use_color:
+            return text
+        color = self.COLORS.get(status, "")
+        return f"{color}{text}{self.RESET}" if color else text
