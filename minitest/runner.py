@@ -53,3 +53,23 @@ class SuiteSummary:
     @property
     def total(self) -> int:
         return len(self.results)
+
+    @property
+    def ok(self) -> bool:
+        return self.failed == 0 and self.errors == 0
+
+
+class TestRunner:
+    """Executes discovered test modules and collects structured results."""
+
+    def run_modules(self, modules: List[DiscoveredModule]) -> SuiteSummary:
+        summary = SuiteSummary()
+        suite_start = time.perf_counter()
+
+        for mod in modules:
+            for case in mod.tests:
+                result = self._run_single(mod, case)
+                summary.results.append(result)
+
+        summary.total_duration_ms = (time.perf_counter() - suite_start) * 1000.0
+        return summary
