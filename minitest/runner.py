@@ -37,3 +37,11 @@ class SuiteSummary:
     @property
     def passed(self) -> int:
         return sum(1 for r in self.results if r.status == STATUS_PASS)
+
+    @property
+    def failed(self) -> int:
+        return sum(1 for r in self.results if r.status == STATUS_FAIL)
+
+    @property
+    def skipped(self) -> int:
+        return sum(1 for r in self.results if r.status == STATUS_SKIP)
