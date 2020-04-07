@@ -45,3 +45,11 @@ class SuiteSummary:
     @property
     def skipped(self) -> int:
         return sum(1 for r in self.results if r.status == STATUS_SKIP)
+
+    @property
+    def errors(self) -> int:
+        return sum(1 for r in self.results if r.status == STATUS_ERROR)
+
+    @property
+    def total(self) -> int:
+        return len(self.results)
