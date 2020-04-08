@@ -73,3 +73,54 @@ class TestRunner:
 
         summary.total_duration_ms = (time.perf_counter() - suite_start) * 1000.0
         return summary
+
+    def _run_single(self, mod: DiscoveredModule, case: TestCase) -> TestResult:
+        if case.skip_reason is not None:
+            return TestResult(
+                test_case=case,
+                status=STATUS_SKIP,
+                duration_ms=0.0,
+                message=case.skip_reason,
+            )
+
+        start = time.perf_counter()
+        status = STATUS_PASS
+        message: Optional[str] = None
+        tb_text: Optional[str] = None
+
+        try:
+            for hook in mod.before_each_hooks:
+                hook()
+            case.func(*case.args, **case.kwargs)
+        except (AssertionFailure, AssertionError) as exc:
+            status = STATUS_FAIL
+            message = str(exc) or "Assertion failed"
+            tb_text = traceback.format_exc()
+        except Exception as exc:
+            status = STATUS_ERROR
+            message = f"{type(exc).__name__}: {exc}"
+            tb_text = traceback.format_exc()
+        finally:
+            for hook in mod.after_each_hooks:
+                try:
+                    hook()
+                except Exception as hook_exc:
+                    if status == STATUS_PASS:
+                        status = STATUS_ERROR
+                        message = f"after_each error ({type(hook_exc).__name__}): {hook_exc}"
+                        tb_text = traceback.format_exc()
+
+        duration_ms = (time.perf_counter() - start) * 1000.0
+        return TestResult(
+            test_case=case,
+            status=status,
+            duration_ms=duration_ms,
+            message=message,
+            traceback_text=tb_text,
+        )
+
+
+def run_tests(target_path: str, pattern: Optional[str] = None) -> SuiteSummary:
+    """Discover and execute tests under target_path."""
+    modules = discover(target_path, pattern=pattern)
+    return TestRunner().run_modules(modules)
