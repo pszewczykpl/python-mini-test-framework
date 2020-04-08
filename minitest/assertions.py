@@ -73,3 +73,46 @@ def assert_is_not_none(value: Any, message: Optional[str] = None) -> None:
     if value is None:
         prefix = f"{message}: " if message else ""
         raise AssertionFailure(f"{prefix}expected non-None value")
+
+
+def assert_in(member: Any, container: Any, message: Optional[str] = None) -> None:
+    if member not in container:
+        prefix = f"{message}: " if message else ""
+        raise AssertionFailure(f"{prefix}{member!r} not found in {container!r}")
+
+
+def assert_almost_equal(
+    actual: float,
+    expected: float,
+    places: int = 7,
+    message: Optional[str] = None,
+) -> None:
+    if round(abs(actual - expected), places) != 0:
+        prefix = f"{message}: " if message else ""
+        raise AssertionFailure(
+            f"{prefix}expected {expected!r} within {places} decimal places, got {actual!r}"
+        )
+
+
+@contextmanager
+def assert_raises(
+    expected_exception: Type[BaseException],
+    match: Optional[str] = None,
+) -> Iterator[None]:
+    """Context manager asserting that a block raises the expected exception."""
+    try:
+        yield
+    except expected_exception as exc:
+        if match is not None and match not in str(exc):
+            raise AssertionFailure(
+                f"Exception {exc!r} did not contain expected substring {match!r}"
+            ) from exc
+        return
+    except BaseException as exc:
+        raise AssertionFailure(
+            f"Expected {expected_exception.__name__}, but got {type(exc).__name__}: {exc}"
+        ) from exc
+
+    raise AssertionFailure(
+        f"Expected {expected_exception.__name__} to be raised, but no exception occurred"
+    )
