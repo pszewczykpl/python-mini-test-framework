@@ -38,3 +38,31 @@ class ConsoleReporter:
             return text
         color = self.COLORS.get(status, "")
         return f"{color}{text}{self.RESET}" if color else text
+
+    def report(self, summary: SuiteSummary) -> None:
+        for res in summary.results:
+            tag = self._colorize(res.status, f"[{res.status}]")
+            if self.verbose or res.status != STATUS_PASS:
+                extra = f" ({res.message})" if res.status == STATUS_SKIP and res.message else ""
+                self.stream.write(
+                    f"{tag} {res.test_case.full_name} ({res.duration_ms:.2f} ms){extra}\n"
+                )
+            else:
+                self.stream.write(f"{tag} {res.test_case.full_name}\n")
+
+        failures = [r for r in summary.results if r.status in (STATUS_FAIL, STATUS_ERROR)]
+        if failures:
+            self.stream.write("\nFailures and Errors:\n")
+            self.stream.write("-" * 60 + "\n")
+            for res in failures:
+                self.stream.write(f"{res.status}: {res.test_case.full_name}\n")
+                if res.message:
+                    self.stream.write(f"  {res.message}\n")
+                if self.verbose and res.traceback_text:
+                    self.stream.write(res.traceback_text + "\n")
+
+        self.stream.write(
+            f"\nRan {summary.total} tests in {summary.total_duration_ms:.2f} ms: "
+            f"{summary.passed} passed, {summary.failed} failed, "
+            f"{summary.errors} errors, {summary.skipped} skipped\n"
+        )
