@@ -104,3 +104,20 @@ def collect_from_module(
             )
 
     return discovered
+
+
+def discover(target_path: str, pattern: Optional[str] = None) -> List[DiscoveredModule]:
+    """Discover all test modules and cases under target_path."""
+    modules: List[DiscoveredModule] = []
+    base = os.path.abspath(target_path if os.path.isdir(target_path) else os.path.dirname(target_path))
+
+    for index, filepath in enumerate(find_test_files(target_path)):
+        rel = os.path.relpath(filepath, base)
+        display_name = os.path.splitext(rel)[0].replace(os.sep, ".")
+        unique_mod_name = f"_minitest_loaded_{index}_{display_name.replace('.', '_')}"
+        module = _load_module(filepath, unique_mod_name)
+        discovered = collect_from_module(module, display_name, filepath, pattern=pattern)
+        if discovered.tests:
+            modules.append(discovered)
+
+    return modules
