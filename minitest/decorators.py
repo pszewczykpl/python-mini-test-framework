@@ -70,3 +70,15 @@ def parametrize(
         return fn
 
     return decorator
+
+
+def before_each(fn: Callable[[], Any]) -> Callable[[], Any]:
+    """Register a module-level setup hook that runs before every test."""
+    setattr(fn, "_minitest_hook", "before_each")
+    return fn
+
+
+def after_each(fn: Callable[[], Any]) -> Callable[[], Any]:
+    """Register a module-level teardown hook that runs after every test."""
+    setattr(fn, "_minitest_hook", "after_each")
+    return fn
