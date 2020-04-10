@@ -21,3 +21,14 @@ history: List[str] = []
 def setup_history() -> None:
     history.clear()
     history.append("init")
+
+
+@after_each
+def cleanup_history() -> None:
+    history.clear()
+
+
+@test
+def test_addition() -> None:
+    assert_equal(2 + 3, 5)
+    assert_equal(history, ["init"])
