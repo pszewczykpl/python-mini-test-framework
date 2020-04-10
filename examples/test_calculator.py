@@ -32,3 +32,17 @@ def cleanup_history() -> None:
 def test_addition() -> None:
     assert_equal(2 + 3, 5)
     assert_equal(history, ["init"])
+
+
+@parametrize("a, b, expected", [
+    (2, 3, 6),
+    (-1, 5, -5),
+    (0, 99, 0),
+])
+def test_multiplication(a: int, b: int, expected: int) -> None:
+    assert_equal(a * b, expected)
+
+
+@test
+def test_float_division() -> None:
+    assert_almost_equal(10 / 3, 3.3333333, places=6)
