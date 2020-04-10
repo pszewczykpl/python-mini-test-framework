@@ -22,3 +22,11 @@ class MiniTestFrameworkTest(unittest.TestCase):
             assert_equal({"a": 1, "b": 2}, {"a": 1, "b": 3})
         self.assertIn("expected", str(ctx.exception))
         self.assertIn("-{'a': 1, 'b': 3}", str(ctx.exception))
+
+    def test_assert_raises_context_manager(self) -> None:
+        with assert_raises(ValueError, match="bad input"):
+            raise ValueError("received bad input")
+
+        with self.assertRaises(AssertionFailure):
+            with assert_raises(ValueError):
+                _ = 1 + 1
