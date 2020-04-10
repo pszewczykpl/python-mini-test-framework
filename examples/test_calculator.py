@@ -46,3 +46,14 @@ def test_multiplication(a: int, b: int, expected: int) -> None:
 @test
 def test_float_division() -> None:
     assert_almost_equal(10 / 3, 3.3333333, places=6)
+
+
+@test
+def test_zero_division_raises() -> None:
+    with assert_raises(ZeroDivisionError):
+        _ = 1 / 0
+
+
+@skip("demonstration of skipped test")
+def test_pending_feature() -> None:
+    assert_equal(1, 2)
