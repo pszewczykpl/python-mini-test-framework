@@ -102,3 +102,7 @@ def test_pair(x, y):
 
         exit_code = cli_main([examples_dir, "--no-color"])
         self.assertEqual(exit_code, 0)
+
+
+if __name__ == "__main__":
+    unittest.main()
